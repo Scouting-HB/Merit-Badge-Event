@@ -1,0 +1,27 @@
+{
+    "all": [
+        "First Aid",
+        "Citizenship in the Community",
+        "Citizenship in the Nation",
+        "Citizenship in the World",
+        "Communication",
+        "Cooking",
+        "Personal Fitness",
+        "Personal Management",
+        "Camping",
+        "Family Life"
+    ],
+    "emergency": [
+        "Emergency Preparedness",
+        "Lifesaving"
+    ],
+    "earth": [
+        "Environmental Science",
+        "Sustainability"
+    ],
+    "fitness": [
+        "Swimming",
+        "Hiking",
+        "Cycling"
+    ]
+}

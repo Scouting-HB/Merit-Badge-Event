@@ -1,0 +1,4 @@
+# to prevent any contributors from accidentally sharing their scouts' names
+*.csv
+*.xls
+*.xlsx

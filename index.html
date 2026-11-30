@@ -1,851 +1,1344 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Merit Badge Event Planner</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Scouting-HB/Scouting-Styles@main/scouting-colors.css">
-<link rel="icon" href="https://fav.mhciael.com/🗓️">
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--scouting-dark-gray);
-    background: var(--scouting-light-tan);
-    line-height: 1.4;
-  }
-  header {
-    background: var(--scouting-blue);
-    color: var(--scouting-white);
-    padding: 1.1rem 1.5rem;
-    border-bottom: 5px solid var(--scouting-red);
-  }
-  .strong-on-dark {
-    color: var(--cubscouts-gold)
-  }
-  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .01em; }
-  header p { margin: .25rem 0 0; color: var(--scouting-pale-blue); font-size: .95rem; }
-  main { padding: 1.25rem 1.5rem 3rem; max-width: 100%; }
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KW8GTJPM"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+  </script>
 
-  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
-  .drop {
-    display: block;
-    background: var(--scouting-white);
-    border: 2px dashed var(--scouting-dark-tan);
-    border-radius: 10px;
-    padding: 1rem 1.1rem;
-    cursor: pointer;
-    transition: border-color .15s, background .15s;
-  }
-  .drop:hover, .drop.dragover { border-color: var(--scouting-blue); background: #f6f8fc; }
-  .drop.loaded { border-style: solid; border-color: var(--scouts-bsa-olive); }
-  .drop input { display: none; }
-  .drop .label, .drop .hint, .drop .file { display: block; }
-  .drop .label { font-weight: 700; color: var(--scouting-dark-blue); }
-  .drop .hint { font-size: .85rem; color: var(--scouting-warm-gray); }
-  .drop .file { margin-top: .4rem; font-size: .9rem; color: var(--scouts-bsa-olive); font-weight: 600; word-break: break-all; }
-  .drop .file:empty { display: none; }
-  .drop .example { display: block; margin-top: .3rem; font-size: .8rem; color: var(--scouting-warm-gray); }
-  .drop .example a { color: var(--scouting-blue); font-weight: 600; }
-  .drop .example a:hover { color: var(--scouting-red); }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merit Badge Event Planner</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Scouting-HB/Scouting-Styles@main/scouting-colors.css">
+  <link rel="icon" href="https://fav.mhciael.com/🗓️">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center;
-    margin: 1rem 0; padding: .75rem 1rem;
-    background: var(--scouting-white); border-radius: 10px; border: 1px solid var(--scouting-tan);
-  }
-  .toolbar label { display: inline-flex; gap: .4rem; align-items: center; font-size: .92rem; cursor: pointer; }
-  .toolbar input[type=search] {
-    padding: .35rem .6rem; border: 1px solid var(--scouting-pale-gray); border-radius: 6px; font: inherit; min-width: 14rem;
-  }
-  .toolbar .spacer { flex: 1; }
-  .share {
-    display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center;
-    margin: -.25rem 0 1rem; padding: .6rem 1rem; font-size: .9rem;
-    background: var(--scouting-white); border: 1px solid var(--scouts-bsa-olive); border-left-width: 5px; border-radius: 8px;
-  }
-  .share[hidden] { display: none; }
-  .share input { flex: 1; min-width: 16rem; font: inherit; font-size: .85rem; padding: .3rem .5rem;
-    border: 1px solid var(--scouting-pale-gray); border-radius: 6px; color: var(--scouting-warm-gray); }
-  .share .warn { color: var(--scouting-red); }
-  button {
-    font: inherit; font-weight: 600; padding: .4rem .9rem; border-radius: 6px; cursor: pointer;
-    border: 1px solid var(--scouting-blue); background: var(--scouting-blue); color: var(--scouting-white);
-  }
-  button.secondary { background: var(--scouting-white); color: var(--scouting-blue); }
-  button:hover { filter: brightness(1.1); }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--scouting-dark-gray);
+      background: var(--scouting-light-tan);
+      line-height: 1.4;
+    }
 
-  .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--scouting-warm-gray); margin: 0 0 .75rem; }
-  .legend .chip { cursor: default; }
+    header {
+      background: var(--scouting-blue);
+      color: var(--scouting-white);
+      padding: 1.1rem 1.5rem;
+      border-bottom: 5px solid var(--scouting-red);
+    }
 
-  .empty {
-    background: var(--scouting-white); border-radius: 10px; padding: 2rem; text-align: center; color: var(--scouting-warm-gray);
-    border: 1px solid var(--scouting-tan);
-  }
-  .error { background: #fdecee; border: 1px solid var(--scouting-red); color: var(--scouting-red); padding: .75rem 1rem; border-radius: 8px; margin: 1rem 0; }
+    .strong-on-dark {
+      color: var(--cubscouts-gold)
+    }
 
-  .table-wrap { overflow: auto; background: var(--scouting-white); border-radius: 10px; border: 1px solid var(--scouting-tan); max-height: 75vh; }
-  table { border-collapse: separate; border-spacing: 0; width: 100%; }
-  th, td { padding: .55rem .7rem; vertical-align: top; text-align: left; border-bottom: 1px solid var(--scouting-light-tan); border-right: 1px solid var(--scouting-light-tan); }
-  thead th {
-    position: sticky; top: 0; z-index: 2;
-    background: var(--scouting-dark-blue); color: var(--scouting-white); min-width: 220px;
-  }
-  thead th .when { display: block; font-weight: 400; font-size: .8rem; color: var(--scouting-pale-blue); }
-  thead th:first-child, tbody th, tfoot th { position: sticky; left: 0; z-index: 1; min-width: 140px; }
-  thead th:first-child { z-index: 3; }
-  tbody th { background: var(--scouting-tan); color: var(--scouting-dark-gray); white-space: nowrap; }
-  tbody th .count { display: block; font-weight: 400; font-size: .78rem; color: var(--scouting-warm-gray); }
-  tbody tr:nth-child(even) td { background: #fbfbf9; }
-  tbody tr:hover td { background: #f3f6fb; }
-  tfoot th, tfoot td { background: var(--scouting-light-tan); border-top: 3px solid var(--scouting-red); font-size: .85rem; }
-  tfoot th { background: var(--scouting-tan); }
-  tfoot ol { margin: 0; padding-left: 0; list-style: none; }
-  tfoot li { padding: .1rem 0; }
-  tfoot li .line { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
-  tfoot li b { color: var(--scouting-blue); }
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: .01em;
+    }
 
-  .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-  .chip {
-    display: inline-block; font-size: .82rem; padding: .15rem .55rem; border-radius: 999px;
-    background: var(--scouting-white); border: 1px solid var(--scouts-bsa-olive); color: var(--scouts-bsa-olive);
-  }
-  .chip.in-progress { background: var(--scouting-pale-blue); border-color: var(--scouting-blue); color: var(--scouting-dark-blue); }
-  .chip.unmatched { border-style: dashed; border-color: var(--scouting-dark-tan); color: var(--scouting-warm-gray); background: var(--scouting-light-tan); }
-  .none { color: var(--scouting-pale-gray); font-style: italic; font-size: .85rem; }
+    header p {
+      margin: .25rem 0 0;
+      color: var(--scouting-pale-blue);
+      font-size: .95rem;
+    }
 
-  /* Chips that can be chosen are buttons; undo the generic button styling. */
-  button.chip { font: inherit; font-size: .82rem; font-weight: 400; cursor: pointer; }
-  button.chip:hover { filter: none; box-shadow: 0 0 0 2px var(--scouting-pale-blue); }
-  .chip.completed {
-    background: transparent; border: 1px solid var(--scouting-pale-gray); color: var(--scouting-pale-gray);
-    text-decoration: line-through; cursor: default;
-  }
-  .chip.completed .done-note { text-decoration: none; display: inline-block; margin-left: .25rem; font-style: italic; }
-  .chip.selected {
-    background: var(--scouts-bsa-olive); border: 1px solid var(--scouts-bsa-olive); border-style: solid;
-    color: var(--scouting-white); font-weight: 700;
-  }
-  .chip.selected::before { content: "★ "; color: var(--scouting-tan); }
-  .chip .eagle { margin-left: .2rem; text-decoration: none; display: inline-block; }
-  tbody td.has-choice { box-shadow: inset 4px 0 0 var(--scouts-bsa-olive); }
-  tfoot li .n { white-space: nowrap; color: var(--scouting-warm-gray); }
+    main {
+      padding: 1.25rem 1.5rem 3rem;
+      max-width: 100%;
+    }
 
-  /* Hiding Scout rows */
-  .hide-btn {
-    margin-left: .4rem; padding: 0 .35rem; font-size: .72rem; font-weight: 600; vertical-align: middle;
-    background: transparent; color: var(--scouting-warm-gray); border: 1px solid var(--scouting-dark-tan); border-radius: 4px;
-  }
-  .hide-btn:hover { background: var(--scouting-white); color: var(--scouting-red); border-color: var(--scouting-red); filter: none; }
-  .hidden-bar {
-    display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; margin: 0 0 .6rem; font-size: .85rem;
-    color: var(--scouting-warm-gray);
-  }
-  .hidden-bar button {
-    padding: .1rem .55rem; font-size: .8rem; font-weight: 400; border-radius: 999px;
-    background: var(--scouting-white); color: var(--scouting-dark-gray); border: 1px dashed var(--scouting-pale-gray);
-  }
-  .hidden-bar button:hover { border-color: var(--scouting-blue); color: var(--scouting-blue); filter: none; }
-  .hidden-bar button.all { border-style: solid; border-color: var(--scouting-blue); color: var(--scouting-blue); font-weight: 600; }
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
 
-  /* Clickable chosen / eligible counts in the footer */
-  .count-btn {
-    padding: 0 .3rem; min-width: 1.6rem; font-size: .85rem; border-radius: 4px; border: 1px solid transparent;
-    background: transparent; color: var(--scouting-blue); font-weight: 700;
-    text-decoration: underline dotted; text-underline-offset: 2px;
-  }
-  .count-btn.eligible { color: var(--scouting-warm-gray); font-weight: 400; }
-  .count-btn:hover { border-color: var(--scouting-pale-blue); filter: none; }
-  .count-btn[aria-expanded="true"] { background: var(--scouting-blue); color: var(--scouting-white); text-decoration: none; }
-  .count-btn:disabled { cursor: default; text-decoration: none; opacity: .6; }
-  .count-btn:disabled:hover { border-color: transparent; }
-  .who {
-    margin: .2rem 0 .45rem; padding: .3rem .55rem; font-size: .8rem;
-    background: var(--scouting-white); border-left: 3px solid var(--scouting-blue); border-radius: 0 4px 4px 0;
-  }
-  .who b { color: var(--scouting-dark-blue); }
+    .drop {
+      display: block;
+      background: var(--scouting-white);
+      border: 2px dashed var(--scouting-dark-tan);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
 
-  /* Hover card listing the other Scouts who could take a badge */
-  .hovercard {
-    position: fixed; z-index: 20; max-width: 20rem; pointer-events: none;
-    padding: .5rem .7rem; border-radius: 8px; font-size: .82rem; line-height: 1.35;
-    background: var(--scouting-dark-gray); color: var(--scouting-white); box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
-  }
-  .hovercard[hidden] { display: none; }
-  .hovercard .t { font-weight: 700; color: var(--cubscouts-gold); margin-bottom: .2rem; }
-  .hovercard .sub { color: var(--scouting-pale-blue); font-size: .76rem; margin-top: .25rem; }
+    .drop:hover,
+    .drop.dragover {
+      border-color: var(--scouting-blue);
+      background: #f6f8fc;
+    }
 
-  details.matches { margin-top: 1rem; background: var(--scouting-white); border: 1px solid var(--scouting-tan); border-radius: 10px; padding: .75rem 1rem; }
-  details.matches summary { cursor: pointer; font-weight: 700; color: var(--scouting-dark-blue); }
-  details.matches table { margin-top: .6rem; font-size: .88rem; }
-  details.matches td, details.matches th { position: static; background: none; color: inherit; min-width: 0; }
-  details.matches thead th { background: var(--scouting-light-tan); color: var(--scouting-dark-gray); }
-  .tag { font-size: .75rem; font-weight: 700; padding: .05rem .4rem; border-radius: 4px; }
-  .tag.exact { background: #e3ebe5; color: var(--scouts-bsa-olive); }
-  .tag.fuzzy { background: #fff4d6; color: #7a5a00; }
-  .tag.missing { background: #fdecee; color: var(--scouting-red); }
+    .drop.loaded {
+      border-style: solid;
+      border-color: var(--scouts-bsa-olive);
+    }
 
-  @media print {
-    header, .inputs, .toolbar, details.matches, .share, .hidden-bar, .hide-btn, .hovercard, .who { display: none !important; }
-    body { background: var(--scouting-white); }
-    main { padding: 0; }
-    .table-wrap { max-height: none; overflow: visible; border: none; }
-    thead th, tbody th, tfoot th { position: static; }
-    thead th { background: var(--scouting-dark-blue) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .chip, tbody th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    tr { break-inside: avoid; }
-  }
-</style>
+    .drop input {
+      display: none;
+    }
+
+    .drop .label,
+    .drop .hint,
+    .drop .file {
+      display: block;
+    }
+
+    .drop .label {
+      font-weight: 700;
+      color: var(--scouting-dark-blue);
+    }
+
+    .drop .hint {
+      font-size: .85rem;
+      color: var(--scouting-warm-gray);
+    }
+
+    .drop .file {
+      margin-top: .4rem;
+      font-size: .9rem;
+      color: var(--scouts-bsa-olive);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .drop .file:empty {
+      display: none;
+    }
+
+    .drop .example {
+      display: block;
+      margin-top: .3rem;
+      font-size: .8rem;
+      color: var(--scouting-warm-gray);
+    }
+
+    .drop .example a {
+      color: var(--scouting-blue);
+      font-weight: 600;
+    }
+
+    .drop .example a:hover {
+      color: var(--scouting-red);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem 1.5rem;
+      align-items: center;
+      margin: 1rem 0;
+      padding: .75rem 1rem;
+      background: var(--scouting-white);
+      border-radius: 10px;
+      border: 1px solid var(--scouting-tan);
+    }
+
+    .toolbar label {
+      display: inline-flex;
+      gap: .4rem;
+      align-items: center;
+      font-size: .92rem;
+      cursor: pointer;
+    }
+
+    .toolbar input[type=search] {
+      padding: .35rem .6rem;
+      border: 1px solid var(--scouting-pale-gray);
+      border-radius: 6px;
+      font: inherit;
+      min-width: 14rem;
+    }
+
+    .toolbar .spacer {
+      flex: 1;
+    }
+
+    .share {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      align-items: center;
+      margin: -.25rem 0 1rem;
+      padding: .6rem 1rem;
+      font-size: .9rem;
+      background: var(--scouting-white);
+      border: 1px solid var(--scouts-bsa-olive);
+      border-left-width: 5px;
+      border-radius: 8px;
+    }
+
+    .share[hidden] {
+      display: none;
+    }
+
+    .share input {
+      flex: 1;
+      min-width: 16rem;
+      font: inherit;
+      font-size: .85rem;
+      padding: .3rem .5rem;
+      border: 1px solid var(--scouting-pale-gray);
+      border-radius: 6px;
+      color: var(--scouting-warm-gray);
+    }
+
+    .share .warn {
+      color: var(--scouting-red);
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: .4rem .9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--scouting-blue);
+      background: var(--scouting-blue);
+      color: var(--scouting-white);
+    }
+
+    button.secondary {
+      background: var(--scouting-white);
+      color: var(--scouting-blue);
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: .85rem;
+      color: var(--scouting-warm-gray);
+      margin: 0 0 .75rem;
+    }
+
+    .legend .chip {
+      cursor: default;
+    }
+
+    .empty {
+      background: var(--scouting-white);
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--scouting-warm-gray);
+      border: 1px solid var(--scouting-tan);
+    }
+
+    .error {
+      background: #fdecee;
+      border: 1px solid var(--scouting-red);
+      color: var(--scouting-red);
+      padding: .75rem 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      background: var(--scouting-white);
+      border-radius: 10px;
+      border: 1px solid var(--scouting-tan);
+      max-height: 75vh;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+    }
+
+    th,
+    td {
+      padding: .55rem .7rem;
+      vertical-align: top;
+      text-align: left;
+      border-bottom: 1px solid var(--scouting-light-tan);
+      border-right: 1px solid var(--scouting-light-tan);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--scouting-dark-blue);
+      color: var(--scouting-white);
+      min-width: 220px;
+    }
+
+    thead th .when {
+      display: block;
+      font-weight: 400;
+      font-size: .8rem;
+      color: var(--scouting-pale-blue);
+    }
+
+    thead th:first-child,
+    tbody th,
+    tfoot th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      min-width: 140px;
+    }
+
+    thead th:first-child {
+      z-index: 3;
+    }
+
+    tbody th {
+      background: var(--scouting-tan);
+      color: var(--scouting-dark-gray);
+      white-space: nowrap;
+    }
+
+    tbody th .count {
+      display: block;
+      font-weight: 400;
+      font-size: .78rem;
+      color: var(--scouting-warm-gray);
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #fbfbf9;
+    }
+
+    tbody tr:hover td {
+      background: #f3f6fb;
+    }
+
+    tfoot th,
+    tfoot td {
+      background: var(--scouting-light-tan);
+      border-top: 3px solid var(--scouting-red);
+      font-size: .85rem;
+    }
+
+    tfoot th {
+      background: var(--scouting-tan);
+    }
+
+    tfoot ol {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    tfoot li {
+      padding: .1rem 0;
+    }
+
+    tfoot li .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .75rem;
+    }
+
+    tfoot li b {
+      color: var(--scouting-blue);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+
+    .chip {
+      display: inline-block;
+      font-size: .82rem;
+      padding: .15rem .55rem;
+      border-radius: 999px;
+      background: var(--scouting-white);
+      border: 1px solid var(--scouts-bsa-olive);
+      color: var(--scouts-bsa-olive);
+    }
+
+    .chip.in-progress {
+      background: var(--scouting-pale-blue);
+      border-color: var(--scouting-blue);
+      color: var(--scouting-dark-blue);
+    }
+
+    .chip.unmatched {
+      border-style: dashed;
+      border-color: var(--scouting-dark-tan);
+      color: var(--scouting-warm-gray);
+      background: var(--scouting-light-tan);
+    }
+
+    .none {
+      color: var(--scouting-pale-gray);
+      font-style: italic;
+      font-size: .85rem;
+    }
+
+    /* Chips that can be chosen are buttons; undo the generic button styling. */
+    button.chip {
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    button.chip:hover {
+      filter: none;
+      box-shadow: 0 0 0 2px var(--scouting-pale-blue);
+    }
+
+    .chip.completed {
+      background: transparent;
+      border: 1px solid var(--scouting-pale-gray);
+      color: var(--scouting-pale-gray);
+      text-decoration: line-through;
+      cursor: default;
+    }
+
+    .chip.completed .done-note {
+      text-decoration: none;
+      display: inline-block;
+      margin-left: .25rem;
+      font-style: italic;
+    }
+
+    .chip.selected {
+      background: var(--scouts-bsa-olive);
+      border: 1px solid var(--scouts-bsa-olive);
+      border-style: solid;
+      color: var(--scouting-white);
+      font-weight: 700;
+    }
+
+    .chip.selected::before {
+      content: "★ ";
+      color: var(--scouting-tan);
+    }
+
+    .chip .eagle {
+      margin-left: .2rem;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    tbody td.has-choice {
+      box-shadow: inset 4px 0 0 var(--scouts-bsa-olive);
+    }
+
+    tfoot li .n {
+      white-space: nowrap;
+      color: var(--scouting-warm-gray);
+    }
+
+    /* Hiding Scout rows */
+    .hide-btn {
+      margin-left: .4rem;
+      padding: 0 .35rem;
+      font-size: .72rem;
+      font-weight: 600;
+      vertical-align: middle;
+      background: transparent;
+      color: var(--scouting-warm-gray);
+      border: 1px solid var(--scouting-dark-tan);
+      border-radius: 4px;
+    }
+
+    .hide-btn:hover {
+      background: var(--scouting-white);
+      color: var(--scouting-red);
+      border-color: var(--scouting-red);
+      filter: none;
+    }
+
+    .hidden-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem .5rem;
+      align-items: center;
+      margin: 0 0 .6rem;
+      font-size: .85rem;
+      color: var(--scouting-warm-gray);
+    }
+
+    .hidden-bar button {
+      padding: .1rem .55rem;
+      font-size: .8rem;
+      font-weight: 400;
+      border-radius: 999px;
+      background: var(--scouting-white);
+      color: var(--scouting-dark-gray);
+      border: 1px dashed var(--scouting-pale-gray);
+    }
+
+    .hidden-bar button:hover {
+      border-color: var(--scouting-blue);
+      color: var(--scouting-blue);
+      filter: none;
+    }
+
+    .hidden-bar button.all {
+      border-style: solid;
+      border-color: var(--scouting-blue);
+      color: var(--scouting-blue);
+      font-weight: 600;
+    }
+
+    /* Clickable chosen / eligible counts in the footer */
+    .count-btn {
+      padding: 0 .3rem;
+      min-width: 1.6rem;
+      font-size: .85rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--scouting-blue);
+      font-weight: 700;
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+
+    .count-btn.eligible {
+      color: var(--scouting-warm-gray);
+      font-weight: 400;
+    }
+
+    .count-btn:hover {
+      border-color: var(--scouting-pale-blue);
+      filter: none;
+    }
+
+    .count-btn[aria-expanded="true"] {
+      background: var(--scouting-blue);
+      color: var(--scouting-white);
+      text-decoration: none;
+    }
+
+    .count-btn:disabled {
+      cursor: default;
+      text-decoration: none;
+      opacity: .6;
+    }
+
+    .count-btn:disabled:hover {
+      border-color: transparent;
+    }
+
+    .who {
+      margin: .2rem 0 .45rem;
+      padding: .3rem .55rem;
+      font-size: .8rem;
+      background: var(--scouting-white);
+      border-left: 3px solid var(--scouting-blue);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .who b {
+      color: var(--scouting-dark-blue);
+    }
+
+    /* Hover card listing the other Scouts who could take a badge */
+    .hovercard {
+      position: fixed;
+      z-index: 20;
+      max-width: 20rem;
+      pointer-events: none;
+      padding: .5rem .7rem;
+      border-radius: 8px;
+      font-size: .82rem;
+      line-height: 1.35;
+      background: var(--scouting-dark-gray);
+      color: var(--scouting-white);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    }
+
+    .hovercard[hidden] {
+      display: none;
+    }
+
+    .hovercard .t {
+      font-weight: 700;
+      color: var(--cubscouts-gold);
+      margin-bottom: .2rem;
+    }
+
+    .hovercard .sub {
+      color: var(--scouting-pale-blue);
+      font-size: .76rem;
+      margin-top: .25rem;
+    }
+
+    details.matches {
+      margin-top: 1rem;
+      background: var(--scouting-white);
+      border: 1px solid var(--scouting-tan);
+      border-radius: 10px;
+      padding: .75rem 1rem;
+    }
+
+    details.matches summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--scouting-dark-blue);
+    }
+
+    details.matches table {
+      margin-top: .6rem;
+      font-size: .88rem;
+    }
+
+    details.matches td,
+    details.matches th {
+      position: static;
+      background: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    details.matches thead th {
+      background: var(--scouting-light-tan);
+      color: var(--scouting-dark-gray);
+    }
+
+    .tag {
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .05rem .4rem;
+      border-radius: 4px;
+    }
+
+    .tag.exact {
+      background: #e3ebe5;
+      color: var(--scouts-bsa-olive);
+    }
+
+    .tag.fuzzy {
+      background: #fff4d6;
+      color: #7a5a00;
+    }
+
+    .tag.missing {
+      background: #fdecee;
+      color: var(--scouting-red);
+    }
+
+    @media print {
+
+      header,
+      .inputs,
+      .toolbar,
+      details.matches,
+      .share,
+      .hidden-bar,
+      .hide-btn,
+      .hovercard,
+      .who {
+        display: none !important;
+      }
+
+      body {
+        background: var(--scouting-white);
+      }
+
+      main {
+        padding: 0;
+      }
+
+      .table-wrap {
+        max-height: none;
+        overflow: visible;
+        border: none;
+      }
+
+      thead th,
+      tbody th,
+      tfoot th {
+        position: static;
+      }
+
+      thead th {
+        background: var(--scouting-dark-blue) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .chip,
+      tbody th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      tr {
+        break-inside: avoid;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<header>
-  <h1>Merit Badge Event Planner</h1>
-  <p>See which offered merit badges each Scout hasn't started yet, block by block, and click one per block to record their choice. <strong class="strong-on-dark">Your files stay in your browser and are never uploaded</strong>.</p>
-</header>
-<main>
-  <section class="inputs">
-    <label class="drop" id="drop-offerings">
-      <input type="file" accept=".csv,text/csv" id="file-offerings">
-      <span class="label">1. Event offerings CSV</span>
-      <span class="hint">Columns: BLOCK, DAYS, TIME, MERIT BADGE. Click or drop a file.</span>
-      <span class="example">Not sure of the format? <a href="offerings.csv" download="offerings.csv">Download an example</a></span>
-      <span class="file" id="name-offerings"></span>
-    </label>
-    <label class="drop" id="drop-roster">
-      <input type="file" accept=".csv,text/csv" id="file-roster">
-      <span class="label">2. Advancement roster CSV</span>
-      <span class="hint">Scoutbook ReportBuilder export: badges as rows, one column per Scout.</span>
-      <span class="example">Not sure of the format? <a href="ReportBuilder_Troop0242G_ALL_MERIT_BADGES_20261130.csv" download="ReportBuilder_Troop0242G_ALL_MERIT_BADGES_20261130.csv">Download an example</a></span>
-      <span class="file" id="name-roster"></span>
-    </label>
-  </section>
+  <header>
+    <h1>Merit Badge Event Planner</h1>
+    <p>See which offered merit badges each Scout hasn't started yet, block by block, and click one per block to record
+      their choice. <strong class="strong-on-dark">Your files stay in your browser and are never uploaded</strong>.</p>
+  </header>
+  <main>
+    <section class="inputs">
+      <label class="drop" id="drop-offerings">
+        <input type="file" accept=".csv,text/csv" id="file-offerings">
+        <span class="label">1. Event offerings CSV</span>
+        <span class="hint">Columns: BLOCK, DAYS, TIME, MERIT BADGE. Click or drop a file.</span>
+        <span class="example">Not sure of the format? <a href="offerings.csv" download="offerings.csv">Download an
+            example</a></span>
+        <span class="file" id="name-offerings"></span>
+      </label>
+      <label class="drop" id="drop-roster">
+        <input type="file" accept=".csv,text/csv" id="file-roster">
+        <span class="label">2. Advancement roster CSV</span>
+        <span class="hint">Scoutbook ReportBuilder export: badges as rows, one column per Scout.</span>
+        <span class="example">Not sure of the format? <a href="ReportBuilder_Troop0242G_ALL_MERIT_BADGES_20261130.csv"
+            download="ReportBuilder_Troop0242G_ALL_MERIT_BADGES_20261130.csv">Download an example</a></span>
+        <span class="file" id="name-roster"></span>
+      </label>
+    </section>
 
-  <div id="errors"></div>
+    <div id="errors"></div>
 
-  <section class="toolbar" id="toolbar" hidden>
-    <label><input type="checkbox" id="opt-inprogress"> Include <b>In Progress</b> badges</label>
-    <label><input type="checkbox" id="opt-unmatched" checked> Include offerings not found in roster</label>
-    <label><input type="checkbox" id="opt-completed"> Show completed</label>
-    <input type="search" id="opt-filter" placeholder="Filter Scouts…">
-    <span class="spacer"></span>
-    <button type="button" class="secondary" id="btn-clear">Clear choices</button>
-    <button type="button" class="secondary" id="btn-share">Share link</button>
-    <button type="button" class="secondary" id="btn-csv">Download CSV</button>
-    <button type="button" id="btn-print">Print</button>
-  </section>
+    <section class="toolbar" id="toolbar" hidden>
+      <label><input type="checkbox" id="opt-inprogress"> Include <b>In Progress</b> badges</label>
+      <label><input type="checkbox" id="opt-unmatched" checked> Include offerings not found in roster</label>
+      <label><input type="checkbox" id="opt-completed"> Show completed</label>
+      <input type="search" id="opt-filter" placeholder="Filter Scouts…">
+      <span class="spacer"></span>
+      <button type="button" class="secondary" id="btn-clear">Clear choices</button>
+      <button type="button" class="secondary" id="btn-share">Share link</button>
+      <button type="button" class="secondary" id="btn-csv">Download CSV</button>
+      <button type="button" id="btn-print">Print</button>
+    </section>
 
-  <div class="share" id="share" hidden>
-    <span id="share-msg"></span>
-    <input type="text" id="share-url" readonly aria-label="Share link">
-  </div>
+    <div class="share" id="share" hidden>
+      <span id="share-msg"></span>
+      <input type="text" id="share-url" readonly aria-label="Share link">
+    </div>
 
-  <div class="legend" id="legend" hidden>
-    <span><span class="chip">Badge</span> Not started</span>
-    <span><span class="chip in-progress">Badge · in progress</span> Started, not finished</span>
-    <span><span class="chip unmatched">Program</span> Not tracked in roster (e.g. non-badge programs or new badges)</span>
-    <span><span class="chip selected">Badge</span> Scout's choice for the block (click a badge to choose; click again to clear)</span>
-    <span><span class="chip completed">Badge<span class="done-note">✓ completed</span></span> Already earned (with "Show completed")</span>
-    <span><span class="chip">Badge<span class="eagle">🦅</span></span> Eagle-required</span>
-  </div>
+    <div class="legend" id="legend" hidden>
+      <span><span class="chip">Badge</span> Not started</span>
+      <span><span class="chip in-progress">Badge · in progress</span> Started, not finished</span>
+      <span><span class="chip unmatched">Program</span> Not tracked in roster (e.g. non-badge programs or new
+        badges)</span>
+      <span><span class="chip selected">Badge</span> Scout's choice for the block (click a badge to choose; click again
+        to clear)</span>
+      <span><span class="chip completed">Badge<span class="done-note">✓ completed</span></span> Already earned (with
+        "Show completed")</span>
+      <span><span class="chip">Badge<span class="eagle">🦅</span></span> Eagle-required</span>
+    </div>
 
-  <div id="output"><div class="empty">Load both CSV files to build the planner.</div></div>
+    <div id="output">
+      <div class="empty">Load both CSV files to build the planner.</div>
+    </div>
 
-  <details class="matches" id="matches" hidden>
-    <summary>How offerings were matched to roster badge names</summary>
-    <div id="matches-body"></div>
-  </details>
+    <details class="matches" id="matches" hidden>
+      <summary>How offerings were matched to roster badge names</summary>
+      <div id="matches-body"></div>
+    </details>
 
-  <div class="hovercard" id="hovercard" role="tooltip" hidden></div>
-</main>
+    <div class="hovercard" id="hovercard" role="tooltip" hidden></div>
+  </main>
 
-<script>
-(() => {
-  'use strict';
+  <script>
+    (() => {
+      'use strict';
 
-  // ---------- CSV parsing ----------
-  function parseCSV(text) {
-    text = text.replace(/^\uFEFF/, '');
-    const rows = [];
-    let row = [], field = '', i = 0, inQuotes = false, wasQuoted = false;
-    const pushField = () => { row.push(wasQuoted ? field : field.trim()); field = ''; wasQuoted = false; };
-    const pushRow = () => { pushField(); rows.push(row); row = []; };
-    while (i < text.length) {
-      const c = text[i];
-      if (inQuotes) {
-        if (c === '"') {
-          if (text[i + 1] === '"') { field += '"'; i++; }
-          else inQuotes = false;
-        } else field += c;
-      } else if (c === '"') {
-        // Opening quote; any whitespace before it (e.g. `, "9:00`) is ignored.
-        if (field.trim() === '') field = '';
-        inQuotes = true; wasQuoted = true;
-      } else if (c === ',') pushField();
-      else if (c === '\n') pushRow();
-      else if (c === '\r') { /* ignore */ }
-      else if (!(wasQuoted && /\s/.test(c))) field += c;
-      i++;
-    }
-    if (field !== '' || row.length) pushRow();
-    return rows.filter(r => r.some(v => v !== ''));
-  }
-
-  // ---------- Input interpretation ----------
-  function readOfferings(rows) {
-    if (rows.length < 2) throw new Error('The offerings file has no data rows.');
-    const header = rows[0].map(h => h.trim().toUpperCase());
-    const find = (...names) => header.findIndex(h => names.some(n => h === n || h.includes(n)));
-    const iBlock = find('BLOCK'), iBadge = find('MERIT BADGE', 'BADGE');
-    const iDays = find('DAYS', 'DAY'), iTime = find('TIME');
-    if (iBlock < 0 || iBadge < 0) throw new Error('The offerings file needs columns named "BLOCK" and "MERIT BADGE".');
-    const blocks = new Map();
-    for (const r of rows.slice(1)) {
-      const block = (r[iBlock] || '').trim(), badge = (r[iBadge] || '').trim();
-      if (!block || !badge) continue;
-      if (!blocks.has(block)) {
-        blocks.set(block, { name: block, days: iDays >= 0 ? r[iDays] : '', time: iTime >= 0 ? r[iTime] : '', offerings: [] });
-      }
-      blocks.get(block).offerings.push(badge);
-    }
-    if (!blocks.size) throw new Error('No offerings were found in the offerings file.');
-    return [...blocks.values()];
-  }
-
-  function readRoster(rows) {
-    if (rows.length < 2) throw new Error('The roster file has no data rows.');
-    const scouts = rows[0].slice(1).map((n, idx) => ({ name: n.trim(), col: idx + 1 })).filter(s => s.name);
-    if (!scouts.length) throw new Error('The roster file has no Scout names in its first row.');
-    const badges = []; // { name, statuses: { scoutName: status } }
-    for (const r of rows.slice(1)) {
-      const name = (r[0] || '').trim();
-      if (!name) continue;
-      const statuses = {};
-      for (const s of scouts) statuses[s.name] = (r[s.col] || '').trim();
-      badges.push({ name, statuses });
-    }
-    return { scouts: scouts.map(s => s.name), badges };
-  }
-
-  // ---------- Badge name matching ----------
-  // Roster exports abbreviate ("Cit. in Comm.", "Personal Mgmt.") while event
-  // offerings use full names with extra notes ("… (attend one evening)").
-  const STOP = new Set(['the', 'in', 'and', 'of', 'a', 'an', 'for', 'to']);
-  function tokens(name) {
-    return name.toLowerCase()
-      .replace(/\(.*?\)/g, ' ')        // parenthetical notes
-      .replace(/\s+[-–—]\s+.*$/, ' ')  // " - Scouts BSA Test Lab" style suffixes
-      .replace(/&/g, ' and ')
-      .replace(/[^a-z0-9]+/g, ' ')
-      .split(' ')
-      .filter(t => t && !STOP.has(t));
-  }
-  function isSubsequence(short, long) {
-    let j = 0;
-    for (const ch of long) if (ch === short[j]) j++;
-    return j === short.length;
-  }
-  // Lower score = better; null = no match.
-  function matchScore(rosterToks, offerToks) {
-    if (rosterToks.length !== offerToks.length || !rosterToks.length) return null;
-    let score = 0;
-    for (let k = 0; k < rosterToks.length; k++) {
-      const r = rosterToks[k], o = offerToks[k];
-      if (r === o) continue;
-      if (o.startsWith(r)) score += 1;                                // abbreviation: "prep" → "preparedness"
-      else if (r[0] === o[0] && r.length >= 2 && isSubsequence(r, o)) score += 2; // "mgmt" → "management"
-      else return null;
-    }
-    return score;
-  }
-  function buildMatcher(rosterBadges) {
-    const indexed = rosterBadges.map(b => ({ badge: b, toks: tokens(b.name) }));
-    const cache = new Map();
-    return offering => {
-      if (cache.has(offering)) return cache.get(offering);
-      const ot = tokens(offering);
-      let best = null;
-      for (const { badge, toks } of indexed) {
-        const s = matchScore(toks, ot);
-        if (s !== null && (!best || s < best.score)) best = { badge, score: s };
-      }
-      cache.set(offering, best);
-      return best;
-    };
-  }
-
-  // ---------- Status rules ----------
-  function classify(status) {
-    const s = status.toLowerCase();
-    if (s === '' || s === 'not started') return 'not-started';
-    if (s.includes('progress') || s.includes('started')) return 'in-progress';
-    return 'done'; // Awarded, Completed, etc.
-  }
-
-  // ---------- Eagle-required badges ----------
-  // Default copy of eagle-required.json so the page works when opened from disk
-  // (browsers block fetch() on file:// URLs). When the page is served over HTTP,
-  // eagle-required.json next to index.html replaces this list.
-  const EAGLE_DEFAULT = {
-    all: ['First Aid', 'Citizenship in the Community', 'Citizenship in the Nation', 'Citizenship in the World',
-      'Communication', 'Cooking', 'Personal Fitness', 'Personal Management', 'Camping', 'Family Life'],
-    emergency: ['Emergency Preparedness', 'Lifesaving'],
-    earth: ['Environmental Science', 'Sustainability'],
-    fitness: ['Swimming', 'Hiking', 'Cycling'],
-  };
-  let eagleGroups = EAGLE_DEFAULT;
-  function buildEagleLookup(groups) {
-    const byName = new Map();
-    for (const [group, names] of Object.entries(groups)) {
-      for (const name of names) byName.set(tokens(name).join(' '), { group, names });
-    }
-    return offering => byName.get(tokens(offering).join(' ')) || null;
-  }
-  function eagleTitle(info) {
-    return info.group === 'all'
-      ? 'Eagle-required'
-      : `Eagle-required option: earn one of ${info.names.join(' / ')}`;
-  }
-
-  // ---------- Choices (one per Scout per block), kept in localStorage ----------
-  const CHOICES_KEY = 'merit-badge-planner.choices.v1';
-  let choices = {};
-  try { choices = JSON.parse(localStorage.getItem(CHOICES_KEY)) || {}; } catch { choices = {}; }
-  function saveChoices() {
-    try { localStorage.setItem(CHOICES_KEY, JSON.stringify(choices)); } catch { /* storage unavailable */ }
-  }
-
-  // ---------- Hidden Scouts (by name), kept in localStorage ----------
-  const HIDDEN_KEY = 'merit-badge-planner.hidden.v1';
-  let hidden = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(HIDDEN_KEY));
-    if (Array.isArray(saved)) hidden = new Set(saved.filter(n => typeof n === 'string'));
-  } catch { /* ignore bad data */ }
-  function saveHidden() {
-    try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hidden])); } catch { /* storage unavailable */ }
-  }
-
-  // ---------- State & rendering ----------
-  // expanded: which footer count list is open, as "blockIndex|chosen|offering" or "blockIndex|eligible|offering".
-  const state = { offeringsRows: null, rosterRows: null, expanded: null };
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  function compute() {
-    const blocks = readOfferings(state.offeringsRows);
-    const roster = readRoster(state.rosterRows);
-    const match = buildMatcher(roster.badges);
-    const eagleOf = buildEagleLookup(eagleGroups);
-    const includeInProgress = $('opt-inprogress').checked;
-    const includeUnmatched = $('opt-unmatched').checked;
-    const showCompleted = $('opt-completed').checked;
-
-    const grid = roster.scouts.map((scout, index) => ({
-      scout,
-      index,
-      cells: blocks.map(block => {
-        const items = [];
-        for (const offering of block.offerings) {
-          const m = match(offering);
-          const eagle = eagleOf(offering);
-          if (!m) {
-            if (includeUnmatched) items.push({ offering, kind: 'unmatched', eagle, selectable: true });
-            continue;
-          }
-          const status = m.badge.statuses[scout] || '';
-          const kind = classify(status);
-          if (kind === 'not-started' || (kind === 'in-progress' && includeInProgress)) {
-            items.push({ offering, kind, eagle, selectable: true });
-          } else if (kind === 'done' && showCompleted) {
-            items.push({ offering, kind: 'completed', status, eagle, selectable: false });
-          }
+      // ---------- CSV parsing ----------
+      function parseCSV(text) {
+        text = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [], field = '', i = 0, inQuotes = false, wasQuoted = false;
+        const pushField = () => { row.push(wasQuoted ? field : field.trim()); field = ''; wasQuoted = false; };
+        const pushRow = () => { pushField(); rows.push(row); row = []; };
+        while (i < text.length) {
+          const c = text[i];
+          if (inQuotes) {
+            if (c === '"') {
+              if (text[i + 1] === '"') { field += '"'; i++; }
+              else inQuotes = false;
+            } else field += c;
+          } else if (c === '"') {
+            // Opening quote; any whitespace before it (e.g. `, "9:00`) is ignored.
+            if (field.trim() === '') field = '';
+            inQuotes = true; wasQuoted = true;
+          } else if (c === ',') pushField();
+          else if (c === '\n') pushRow();
+          else if (c === '\r') { /* ignore */ }
+          else if (!(wasQuoted && /\s/.test(c))) field += c;
+          i++;
         }
-        // A stored choice only counts if it is still a selectable option here.
-        const wanted = choices[scout]?.[block.name];
-        for (const it of items) it.selected = it.selectable && it.offering === wanted;
-        return items;
-      }),
-    }));
-
-    const matchReport = [];
-    const seen = new Set();
-    for (const b of blocks) for (const o of b.offerings) {
-      if (seen.has(o)) continue;
-      seen.add(o);
-      const m = match(o);
-      matchReport.push({ offering: o, roster: m ? m.badge.name : null, exact: m ? m.score === 0 : false });
-    }
-    return { blocks, grid, matchReport };
-  }
-
-  function render() {
-    $('errors').innerHTML = '';
-    if (!state.offeringsRows || !state.rosterRows) return;
-    let result;
-    try { result = compute(); }
-    catch (e) {
-      $('errors').innerHTML = `<div class="error">${esc(e.message)}</div>`;
-      $('output').innerHTML = '<div class="empty">Fix the file above to build the planner.</div>';
-      return;
-    }
-    state.result = result;
-    $('toolbar').hidden = false;
-    $('legend').hidden = false;
-    $('matches').hidden = false;
-
-    const { blocks, grid, matchReport } = result;
-    const filter = $('opt-filter').value.trim().toLowerCase();
-    const rows = grid.filter(r => !hidden.has(r.scout) && (!filter || r.scout.toLowerCase().includes(filter)));
-    const hiddenRows = grid.filter(r => hidden.has(r.scout));
-    hideHovercard();
-
-    const chip = (it, si, bi) => {
-      const cls = ['chip', it.kind === 'not-started' ? '' : it.kind, it.selected ? 'selected' : ''].filter(Boolean).join(' ');
-      const eagle = it.eagle
-        ? `<span class="eagle" title="${esc(eagleTitle(it.eagle))}" aria-label="${esc(eagleTitle(it.eagle))}">🦅</span>` : '';
-      if (!it.selectable) {
-        return `<span class="${cls}" tabindex="0" data-scout="${si}" data-block="${bi}" data-offering="${esc(it.offering)}">${esc(it.offering)}<span class="done-note">✓ ${esc(it.status.toLowerCase())}</span>${eagle}</span>`;
+        if (field !== '' || row.length) pushRow();
+        return rows.filter(r => r.some(v => v !== ''));
       }
-      const suffix = it.kind === 'in-progress' ? ' · in progress' : '';
-      return `<button type="button" class="${cls}" aria-pressed="${it.selected}" data-scout="${si}" data-block="${bi}" data-offering="${esc(it.offering)}">${esc(it.offering)}${suffix}${eagle}</button>`;
-    };
 
-    const head = `<tr><th>Scout</th>${blocks.map(b =>
-      `<th>${esc(b.name)}<span class="when">${esc([b.days, b.time].filter(Boolean).join(' · '))}</span></th>`).join('')}</tr>`;
-
-    const body = rows.map(r => {
-      const total = r.cells.reduce((n, c) => n + c.filter(i => i.kind === 'not-started' || i.kind === 'in-progress').length, 0);
-      const chosen = r.cells.filter(c => c.some(i => i.selected)).length;
-      return `<tr><th>${esc(r.scout)}<button type="button" class="hide-btn" data-hide="${r.index}" title="Hide ${esc(r.scout)}" aria-label="Hide ${esc(r.scout)}">Hide</button><span class="count">${total} badge option${total === 1 ? '' : 's'} · ${chosen}/${blocks.length} chosen</span></th>${
-        r.cells.map((items, bi) => `<td${items.some(i => i.selected) ? ' class="has-choice"' : ''}>${items.length
-          ? `<div class="chips">${items.map(it => chip(it, r.index, bi)).join('')}</div>`
-          : '<span class="none">Nothing new</span>'}</td>`).join('')}</tr>`;
-    }).join('');
-
-    // Per-block demand among the listed Scouts: who chose each offering, and who could.
-    // Clicking a count opens the list of names behind it.
-    const foot = `<tr><th>Chosen / eligible</th>${blocks.map((b, bi) => {
-      const who = new Map(b.offerings.map(o => [o, { chosen: [], eligible: [] }]));
-      for (const r of rows) for (const it of r.cells[bi]) {
-        if (!it.selectable) continue;
-        const w = who.get(it.offering);
-        w.eligible.push(r.scout);
-        if (it.selected) w.chosen.push(r.scout);
+      // ---------- Input interpretation ----------
+      function readOfferings(rows) {
+        if (rows.length < 2) throw new Error('The offerings file has no data rows.');
+        const header = rows[0].map(h => h.trim().toUpperCase());
+        const find = (...names) => header.findIndex(h => names.some(n => h === n || h.includes(n)));
+        const iBlock = find('BLOCK'), iBadge = find('MERIT BADGE', 'BADGE');
+        const iDays = find('DAYS', 'DAY'), iTime = find('TIME');
+        if (iBlock < 0 || iBadge < 0) throw new Error('The offerings file needs columns named "BLOCK" and "MERIT BADGE".');
+        const blocks = new Map();
+        for (const r of rows.slice(1)) {
+          const block = (r[iBlock] || '').trim(), badge = (r[iBadge] || '').trim();
+          if (!block || !badge) continue;
+          if (!blocks.has(block)) {
+            blocks.set(block, { name: block, days: iDays >= 0 ? r[iDays] : '', time: iTime >= 0 ? r[iTime] : '', offerings: [] });
+          }
+          blocks.get(block).offerings.push(badge);
+        }
+        if (!blocks.size) throw new Error('No offerings were found in the offerings file.');
+        return [...blocks.values()];
       }
-      const list = [...who].sort((a, b) =>
-        b[1].chosen.length - a[1].chosen.length || b[1].eligible.length - a[1].eligible.length || a[0].localeCompare(b[0]));
-      const countBtn = (o, which, names) => {
-        const open = state.expanded === `${bi}|${which}|${o}`;
-        return `<button type="button" class="count-btn ${which}" data-block="${bi}" data-which="${which}" data-offering="${esc(o)}" aria-expanded="${open}"${names.length ? '' : ' disabled'} title="${names.length ? `Show who ${which === 'chosen' ? 'chose' : 'could take'} ${esc(o)}` : ''}">${names.length}</button>`;
+
+      function readRoster(rows) {
+        if (rows.length < 2) throw new Error('The roster file has no data rows.');
+        const scouts = rows[0].slice(1).map((n, idx) => ({ name: n.trim(), col: idx + 1 })).filter(s => s.name);
+        if (!scouts.length) throw new Error('The roster file has no Scout names in its first row.');
+        const badges = []; // { name, statuses: { scoutName: status } }
+        for (const r of rows.slice(1)) {
+          const name = (r[0] || '').trim();
+          if (!name) continue;
+          const statuses = {};
+          for (const s of scouts) statuses[s.name] = (r[s.col] || '').trim();
+          badges.push({ name, statuses });
+        }
+        return { scouts: scouts.map(s => s.name), badges };
+      }
+
+      // ---------- Badge name matching ----------
+      // Roster exports abbreviate ("Cit. in Comm.", "Personal Mgmt.") while event
+      // offerings use full names with extra notes ("… (attend one evening)").
+      const STOP = new Set(['the', 'in', 'and', 'of', 'a', 'an', 'for', 'to']);
+      function tokens(name) {
+        return name.toLowerCase()
+          .replace(/\(.*?\)/g, ' ')        // parenthetical notes
+          .replace(/\s+[-–—]\s+.*$/, ' ')  // " - Scouts BSA Test Lab" style suffixes
+          .replace(/&/g, ' and ')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .split(' ')
+          .filter(t => t && !STOP.has(t));
+      }
+      function isSubsequence(short, long) {
+        let j = 0;
+        for (const ch of long) if (ch === short[j]) j++;
+        return j === short.length;
+      }
+      // Lower score = better; null = no match.
+      function matchScore(rosterToks, offerToks) {
+        if (rosterToks.length !== offerToks.length || !rosterToks.length) return null;
+        let score = 0;
+        for (let k = 0; k < rosterToks.length; k++) {
+          const r = rosterToks[k], o = offerToks[k];
+          if (r === o) continue;
+          if (o.startsWith(r)) score += 1;                                // abbreviation: "prep" → "preparedness"
+          else if (r[0] === o[0] && r.length >= 2 && isSubsequence(r, o)) score += 2; // "mgmt" → "management"
+          else return null;
+        }
+        return score;
+      }
+      function buildMatcher(rosterBadges) {
+        const indexed = rosterBadges.map(b => ({ badge: b, toks: tokens(b.name) }));
+        const cache = new Map();
+        return offering => {
+          if (cache.has(offering)) return cache.get(offering);
+          const ot = tokens(offering);
+          let best = null;
+          for (const { badge, toks } of indexed) {
+            const s = matchScore(toks, ot);
+            if (s !== null && (!best || s < best.score)) best = { badge, score: s };
+          }
+          cache.set(offering, best);
+          return best;
+        };
+      }
+
+      // ---------- Status rules ----------
+      function classify(status) {
+        const s = status.toLowerCase();
+        if (s === '' || s === 'not started') return 'not-started';
+        if (s.includes('progress') || s.includes('started')) return 'in-progress';
+        return 'done'; // Awarded, Completed, etc.
+      }
+
+      // ---------- Eagle-required badges ----------
+      // Default copy of eagle-required.json so the page works when opened from disk
+      // (browsers block fetch() on file:// URLs). When the page is served over HTTP,
+      // eagle-required.json next to index.html replaces this list.
+      const EAGLE_DEFAULT = {
+        all: ['First Aid', 'Citizenship in the Community', 'Citizenship in the Nation', 'Citizenship in the World',
+          'Communication', 'Cooking', 'Personal Fitness', 'Personal Management', 'Camping', 'Family Life'],
+        emergency: ['Emergency Preparedness', 'Lifesaving'],
+        earth: ['Environmental Science', 'Sustainability'],
+        fitness: ['Swimming', 'Hiking', 'Cycling'],
       };
-      return `<td><ol>${list.map(([o, w]) => {
-        const openWhich = ['chosen', 'eligible'].find(which => state.expanded === `${bi}|${which}|${o}`);
-        let detail = '';
-        if (openWhich) {
-          const names = w[openWhich];
-          const label = openWhich === 'chosen' ? 'Chose it' : 'Eligible';
-          detail = `<div class="who"><b>${label}:</b> ${names.map(n => (openWhich === 'eligible' && w.chosen.includes(n) ? `★ ${esc(n)}` : esc(n))).join(', ')}</div>`;
+      let eagleGroups = EAGLE_DEFAULT;
+      function buildEagleLookup(groups) {
+        const byName = new Map();
+        for (const [group, names] of Object.entries(groups)) {
+          for (const name of names) byName.set(tokens(name).join(' '), { group, names });
         }
-        return `<li><div class="line"><span>${esc(o)}</span><span class="n">${countBtn(o, 'chosen', w.chosen)} / ${countBtn(o, 'eligible', w.eligible)}</span></div>${detail}</li>`;
-      }).join('')}</ol></td>`;
-    }).join('')}</tr>`;
+        return offering => byName.get(tokens(offering).join(' ')) || null;
+      }
+      function eagleTitle(info) {
+        return info.group === 'all'
+          ? 'Eagle-required'
+          : `Eagle-required option: earn one of ${info.names.join(' / ')}`;
+      }
 
-    const hiddenBar = hiddenRows.length
-      ? `<div class="hidden-bar"><span>Hidden (${hiddenRows.length}):</span>${hiddenRows.map(r =>
-          `<button type="button" data-unhide="${r.index}" title="Show ${esc(r.scout)} again">${esc(r.scout)} ↺</button>`).join('')}${
-          hiddenRows.length > 1 ? '<button type="button" class="all" data-unhide="all">Show all</button>' : ''}</div>`
-      : '';
+      // ---------- Choices (one per Scout per block), kept in localStorage ----------
+      const CHOICES_KEY = 'merit-badge-planner.choices.v1';
+      let choices = {};
+      try { choices = JSON.parse(localStorage.getItem(CHOICES_KEY)) || {}; } catch { choices = {}; }
+      function saveChoices() {
+        try { localStorage.setItem(CHOICES_KEY, JSON.stringify(choices)); } catch { /* storage unavailable */ }
+      }
 
-    // Re-rendering replaces the table, so keep the scroll position and keyboard focus.
-    const oldWrap = document.querySelector('.table-wrap');
-    const scroll = oldWrap ? [oldWrap.scrollTop, oldWrap.scrollLeft] : null;
-    const focused = document.activeElement?.closest?.('button.chip');
-    const focusKey = focused ? [focused.dataset.scout, focused.dataset.block, focused.dataset.offering] : null;
+      // ---------- Hidden Scouts (by name), kept in localStorage ----------
+      const HIDDEN_KEY = 'merit-badge-planner.hidden.v1';
+      let hidden = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(HIDDEN_KEY));
+        if (Array.isArray(saved)) hidden = new Set(saved.filter(n => typeof n === 'string'));
+      } catch { /* ignore bad data */ }
+      function saveHidden() {
+        try { localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hidden])); } catch { /* storage unavailable */ }
+      }
 
-    $('output').innerHTML = hiddenBar + (rows.length
-      ? `<div class="table-wrap"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`
-      : `<div class="empty">${grid.length === hiddenRows.length ? 'Every Scout is hidden.' : 'No Scouts match that filter.'}</div>`);
-    document.querySelector('.table-wrap')?.addEventListener('scroll', hideHovercard, { passive: true });
+      // ---------- State & rendering ----------
+      // expanded: which footer count list is open, as "blockIndex|chosen|offering" or "blockIndex|eligible|offering".
+      const state = { offeringsRows: null, rosterRows: null, expanded: null };
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    const newWrap = document.querySelector('.table-wrap');
-    if (newWrap && scroll) [newWrap.scrollTop, newWrap.scrollLeft] = scroll;
-    if (focusKey) {
-      const again = [...document.querySelectorAll('button.chip')].find(btn =>
-        btn.dataset.scout === focusKey[0] && btn.dataset.block === focusKey[1] && btn.dataset.offering === focusKey[2]);
-      again?.focus();
-    }
+      function compute() {
+        const blocks = readOfferings(state.offeringsRows);
+        const roster = readRoster(state.rosterRows);
+        const match = buildMatcher(roster.badges);
+        const eagleOf = buildEagleLookup(eagleGroups);
+        const includeInProgress = $('opt-inprogress').checked;
+        const includeUnmatched = $('opt-unmatched').checked;
+        const showCompleted = $('opt-completed').checked;
 
-    $('matches-body').innerHTML = `<table><thead><tr><th>Offering</th><th>Roster badge</th><th></th></tr></thead><tbody>${
-      matchReport.map(m => `<tr><td>${esc(m.offering)}</td><td>${m.roster ? esc(m.roster) : '—'}</td><td>${
-        !m.roster ? '<span class="tag missing">not in roster</span>'
-        : m.exact ? '<span class="tag exact">exact</span>' : '<span class="tag fuzzy">abbreviation</span>'}</td></tr>`).join('')
-    }</tbody></table>`;
-  }
+        const grid = roster.scouts.map((scout, index) => ({
+          scout,
+          index,
+          cells: blocks.map(block => {
+            const items = [];
+            for (const offering of block.offerings) {
+              const m = match(offering);
+              const eagle = eagleOf(offering);
+              if (!m) {
+                if (includeUnmatched) items.push({ offering, kind: 'unmatched', eagle, selectable: true });
+                continue;
+              }
+              const status = m.badge.statuses[scout] || '';
+              const kind = classify(status);
+              if (kind === 'not-started' || (kind === 'in-progress' && includeInProgress)) {
+                items.push({ offering, kind, eagle, selectable: true });
+              } else if (kind === 'done' && showCompleted) {
+                items.push({ offering, kind: 'completed', status, eagle, selectable: false });
+              }
+            }
+            // A stored choice only counts if it is still a selectable option here.
+            const wanted = choices[scout]?.[block.name];
+            for (const it of items) it.selected = it.selectable && it.offering === wanted;
+            return items;
+          }),
+        }));
 
-  // ---------- File loading ----------
-  function wire(kind) {
-    const drop = $('drop-' + kind), input = $('file-' + kind);
-    const load = file => {
-      if (!file) return;
-      file.text().then(text => {
-        state[kind + 'Rows'] = parseCSV(text);
-        $('name-' + kind).textContent = file.name;
-        drop.classList.add('loaded');
-        render();
-      }).catch(err => {
-        $('errors').innerHTML = `<div class="error">Could not read ${esc(file.name)}: ${esc(err.message)}</div>`;
+        const matchReport = [];
+        const seen = new Set();
+        for (const b of blocks) for (const o of b.offerings) {
+          if (seen.has(o)) continue;
+          seen.add(o);
+          const m = match(o);
+          matchReport.push({ offering: o, roster: m ? m.badge.name : null, exact: m ? m.score === 0 : false });
+        }
+        return { blocks, grid, matchReport };
+      }
+
+      function render() {
+        $('errors').innerHTML = '';
+        if (!state.offeringsRows || !state.rosterRows) return;
+        let result;
+        try { result = compute(); }
+        catch (e) {
+          $('errors').innerHTML = `<div class="error">${esc(e.message)}</div>`;
+          $('output').innerHTML = '<div class="empty">Fix the file above to build the planner.</div>';
+          return;
+        }
+        state.result = result;
+        $('toolbar').hidden = false;
+        $('legend').hidden = false;
+        $('matches').hidden = false;
+
+        const { blocks, grid, matchReport } = result;
+        const filter = $('opt-filter').value.trim().toLowerCase();
+        const rows = grid.filter(r => !hidden.has(r.scout) && (!filter || r.scout.toLowerCase().includes(filter)));
+        const hiddenRows = grid.filter(r => hidden.has(r.scout));
+        hideHovercard();
+
+        const chip = (it, si, bi) => {
+          const cls = ['chip', it.kind === 'not-started' ? '' : it.kind, it.selected ? 'selected' : ''].filter(Boolean).join(' ');
+          const eagle = it.eagle
+            ? `<span class="eagle" title="${esc(eagleTitle(it.eagle))}" aria-label="${esc(eagleTitle(it.eagle))}">🦅</span>` : '';
+          if (!it.selectable) {
+            return `<span class="${cls}" tabindex="0" data-scout="${si}" data-block="${bi}" data-offering="${esc(it.offering)}">${esc(it.offering)}<span class="done-note">✓ ${esc(it.status.toLowerCase())}</span>${eagle}</span>`;
+          }
+          const suffix = it.kind === 'in-progress' ? ' · in progress' : '';
+          return `<button type="button" class="${cls}" aria-pressed="${it.selected}" data-scout="${si}" data-block="${bi}" data-offering="${esc(it.offering)}">${esc(it.offering)}${suffix}${eagle}</button>`;
+        };
+
+        const head = `<tr><th>Scout</th>${blocks.map(b =>
+          `<th>${esc(b.name)}<span class="when">${esc([b.days, b.time].filter(Boolean).join(' · '))}</span></th>`).join('')}</tr>`;
+
+        const body = rows.map(r => {
+          const total = r.cells.reduce((n, c) => n + c.filter(i => i.kind === 'not-started' || i.kind === 'in-progress').length, 0);
+          const chosen = r.cells.filter(c => c.some(i => i.selected)).length;
+          return `<tr><th>${esc(r.scout)}<button type="button" class="hide-btn" data-hide="${r.index}" title="Hide ${esc(r.scout)}" aria-label="Hide ${esc(r.scout)}">Hide</button><span class="count">${total} badge option${total === 1 ? '' : 's'} · ${chosen}/${blocks.length} chosen</span></th>${r.cells.map((items, bi) => `<td${items.some(i => i.selected) ? ' class="has-choice"' : ''}>${items.length
+            ? `<div class="chips">${items.map(it => chip(it, r.index, bi)).join('')}</div>`
+            : '<span class="none">Nothing new</span>'}</td>`).join('')}</tr>`;
+        }).join('');
+
+        // Per-block demand among the listed Scouts: who chose each offering, and who could.
+        // Clicking a count opens the list of names behind it.
+        const foot = `<tr><th>Chosen / eligible</th>${blocks.map((b, bi) => {
+          const who = new Map(b.offerings.map(o => [o, { chosen: [], eligible: [] }]));
+          for (const r of rows) for (const it of r.cells[bi]) {
+            if (!it.selectable) continue;
+            const w = who.get(it.offering);
+            w.eligible.push(r.scout);
+            if (it.selected) w.chosen.push(r.scout);
+          }
+          const list = [...who].sort((a, b) =>
+            b[1].chosen.length - a[1].chosen.length || b[1].eligible.length - a[1].eligible.length || a[0].localeCompare(b[0]));
+          const countBtn = (o, which, names) => {
+            const open = state.expanded === `${bi}|${which}|${o}`;
+            return `<button type="button" class="count-btn ${which}" data-block="${bi}" data-which="${which}" data-offering="${esc(o)}" aria-expanded="${open}"${names.length ? '' : ' disabled'} title="${names.length ? `Show who ${which === 'chosen' ? 'chose' : 'could take'} ${esc(o)}` : ''}">${names.length}</button>`;
+          };
+          return `<td><ol>${list.map(([o, w]) => {
+            const openWhich = ['chosen', 'eligible'].find(which => state.expanded === `${bi}|${which}|${o}`);
+            let detail = '';
+            if (openWhich) {
+              const names = w[openWhich];
+              const label = openWhich === 'chosen' ? 'Chose it' : 'Eligible';
+              detail = `<div class="who"><b>${label}:</b> ${names.map(n => (openWhich === 'eligible' && w.chosen.includes(n) ? `★ ${esc(n)}` : esc(n))).join(', ')}</div>`;
+            }
+            return `<li><div class="line"><span>${esc(o)}</span><span class="n">${countBtn(o, 'chosen', w.chosen)} / ${countBtn(o, 'eligible', w.eligible)}</span></div>${detail}</li>`;
+          }).join('')}</ol></td>`;
+        }).join('')}</tr>`;
+
+        const hiddenBar = hiddenRows.length
+          ? `<div class="hidden-bar"><span>Hidden (${hiddenRows.length}):</span>${hiddenRows.map(r =>
+            `<button type="button" data-unhide="${r.index}" title="Show ${esc(r.scout)} again">${esc(r.scout)} ↺</button>`).join('')}${hiddenRows.length > 1 ? '<button type="button" class="all" data-unhide="all">Show all</button>' : ''}</div>`
+          : '';
+
+        // Re-rendering replaces the table, so keep the scroll position and keyboard focus.
+        const oldWrap = document.querySelector('.table-wrap');
+        const scroll = oldWrap ? [oldWrap.scrollTop, oldWrap.scrollLeft] : null;
+        const focused = document.activeElement?.closest?.('button.chip');
+        const focusKey = focused ? [focused.dataset.scout, focused.dataset.block, focused.dataset.offering] : null;
+
+        $('output').innerHTML = hiddenBar + (rows.length
+          ? `<div class="table-wrap"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`
+          : `<div class="empty">${grid.length === hiddenRows.length ? 'Every Scout is hidden.' : 'No Scouts match that filter.'}</div>`);
+        document.querySelector('.table-wrap')?.addEventListener('scroll', hideHovercard, { passive: true });
+
+        const newWrap = document.querySelector('.table-wrap');
+        if (newWrap && scroll) [newWrap.scrollTop, newWrap.scrollLeft] = scroll;
+        if (focusKey) {
+          const again = [...document.querySelectorAll('button.chip')].find(btn =>
+            btn.dataset.scout === focusKey[0] && btn.dataset.block === focusKey[1] && btn.dataset.offering === focusKey[2]);
+          again?.focus();
+        }
+
+        $('matches-body').innerHTML = `<table><thead><tr><th>Offering</th><th>Roster badge</th><th></th></tr></thead><tbody>${matchReport.map(m => `<tr><td>${esc(m.offering)}</td><td>${m.roster ? esc(m.roster) : '—'}</td><td>${!m.roster ? '<span class="tag missing">not in roster</span>'
+            : m.exact ? '<span class="tag exact">exact</span>' : '<span class="tag fuzzy">abbreviation</span>'}</td></tr>`).join('')
+          }</tbody></table>`;
+      }
+
+      // ---------- File loading ----------
+      function wire(kind) {
+        const drop = $('drop-' + kind), input = $('file-' + kind);
+        const load = file => {
+          if (!file) return;
+          file.text().then(text => {
+            state[kind + 'Rows'] = parseCSV(text);
+            $('name-' + kind).textContent = file.name;
+            drop.classList.add('loaded');
+            render();
+          }).catch(err => {
+            $('errors').innerHTML = `<div class="error">Could not read ${esc(file.name)}: ${esc(err.message)}</div>`;
+          });
+        };
+        input.addEventListener('change', () => load(input.files[0]));
+        drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+        drop.addEventListener('drop', e => {
+          e.preventDefault();
+          drop.classList.remove('dragover');
+          load(e.dataTransfer.files[0]);
+        });
+      }
+      wire('offerings');
+      wire('roster');
+
+      // Use the served eagle-required.json when available; silently keep the built-in list otherwise.
+      fetch('eagle-required.json')
+        .then(r => (r.ok ? r.json() : null))
+        .then(json => {
+          if (json && typeof json === 'object' && Object.values(json).every(Array.isArray)) {
+            eagleGroups = json;
+            render();
+          }
+        })
+        .catch(() => { });
+
+      // ---------- Hover card: who else could take this badge in this block ----------
+      function hideHovercard() { $('hovercard').hidden = true; }
+      function showHovercard(chipEl) {
+        if (!state.result) return;
+        const si = Number(chipEl.dataset.scout), bi = Number(chipEl.dataset.block), offering = chipEl.dataset.offering;
+        const { grid, blocks } = state.result;
+        const others = [];
+        for (const r of grid) {
+          if (r.index === si || hidden.has(r.scout)) continue;
+          const it = r.cells[bi].find(i => i.offering === offering && i.selectable);
+          if (it) others.push(it.selected ? `★ ${esc(r.scout)}` : esc(r.scout));
+        }
+        const card = $('hovercard');
+        card.innerHTML = `<div class="t">${esc(offering)} · ${esc(blocks[bi].name)}</div>${others.length
+          ? `Also eligible (${others.length}): ${others.join(', ')}`
+          : 'No other listed Scout can take this one.'}${others.some(o => o.startsWith('★')) ? '<div class="sub">★ already chose it</div>' : ''}`;
+        card.hidden = false;
+        // Place below the chip (above it if there is no room), kept inside the viewport.
+        const rect = chipEl.getBoundingClientRect(), box = card.getBoundingClientRect(), gap = 6;
+        let top = rect.bottom + gap;
+        if (top + box.height > window.innerHeight) top = Math.max(gap, rect.top - box.height - gap);
+        const left = Math.min(Math.max(gap, rect.left), window.innerWidth - box.width - gap);
+        card.style.top = `${top}px`;
+        card.style.left = `${left}px`;
+      }
+      const chipFrom = target => target.closest?.('tbody .chip[data-offering]');
+      $('output').addEventListener('mouseover', e => {
+        const c = chipFrom(e.target);
+        if (c && !c.contains(e.relatedTarget)) showHovercard(c);
       });
-    };
-    input.addEventListener('change', () => load(input.files[0]));
-    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
-    drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
-    drop.addEventListener('drop', e => {
-      e.preventDefault();
-      drop.classList.remove('dragover');
-      load(e.dataTransfer.files[0]);
-    });
-  }
-  wire('offerings');
-  wire('roster');
+      $('output').addEventListener('mouseout', e => {
+        const c = chipFrom(e.target);
+        if (c && !c.contains(e.relatedTarget)) hideHovercard();
+      });
+      $('output').addEventListener('focusin', e => { const c = chipFrom(e.target); if (c) showHovercard(c); });
+      $('output').addEventListener('focusout', hideHovercard);
+      window.addEventListener('scroll', hideHovercard, { passive: true });
 
-  // Use the served eagle-required.json when available; silently keep the built-in list otherwise.
-  fetch('eagle-required.json')
-    .then(r => (r.ok ? r.json() : null))
-    .then(json => {
-      if (json && typeof json === 'object' && Object.values(json).every(Array.isArray)) {
-        eagleGroups = json;
+      $('output').addEventListener('click', e => {
+        if (!state.result) return;
+        const { grid } = state.result;
+
+        // Hide / unhide Scout rows.
+        const hideBtn = e.target.closest('[data-hide]');
+        if (hideBtn) {
+          hidden.add(grid[Number(hideBtn.dataset.hide)].scout);
+          saveHidden();
+          render();
+          return;
+        }
+        const unhideBtn = e.target.closest('[data-unhide]');
+        if (unhideBtn) {
+          if (unhideBtn.dataset.unhide === 'all') hidden.clear();
+          else hidden.delete(grid[Number(unhideBtn.dataset.unhide)].scout);
+          saveHidden();
+          render();
+          return;
+        }
+
+        // Open / close the list of names behind a footer count.
+        const countBtn = e.target.closest('.count-btn');
+        if (countBtn) {
+          const key = `${countBtn.dataset.block}|${countBtn.dataset.which}|${countBtn.dataset.offering}`;
+          state.expanded = state.expanded === key ? null : key;
+          render();
+          return;
+        }
+
+        // Clicking a badge chooses it for that Scout and block; clicking the chosen one clears it.
+        const btn = e.target.closest('button.chip');
+        if (!btn) return;
+        const scout = state.result.grid[Number(btn.dataset.scout)].scout;
+        const block = state.result.blocks[Number(btn.dataset.block)].name;
+        const mine = (choices[scout] ??= {});
+        if (mine[block] === btn.dataset.offering) delete mine[block];
+        else mine[block] = btn.dataset.offering;
+        saveChoices();
+        render();
+      });
+
+      // ---------- Display settings, kept in localStorage ----------
+      const SETTINGS_KEY = 'merit-badge-planner.settings.v1';
+      const SETTING_IDS = { inProgress: 'opt-inprogress', unmatched: 'opt-unmatched', completed: 'opt-completed' };
+      function currentSettings() {
+        return Object.fromEntries(Object.entries(SETTING_IDS).map(([k, id]) => [k, $(id).checked]));
+      }
+      function applySettings(s) {
+        if (!s || typeof s !== 'object') return;
+        for (const [k, id] of Object.entries(SETTING_IDS)) if (typeof s[k] === 'boolean') $(id).checked = s[k];
+      }
+      function saveSettings() {
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings())); } catch { /* storage unavailable */ }
+      }
+      try { applySettings(JSON.parse(localStorage.getItem(SETTINGS_KEY))); } catch { /* ignore bad data */ }
+
+      // ---------- Share links: choices + settings in the query string ----------
+      // ?s=<prefix><base64url>, where prefix "z" means deflate-compressed JSON and
+      // "j" means plain JSON (used when the browser lacks CompressionStream).
+      // Only choices and settings go in the link; the CSV data never leaves the browser.
+      const SHARE_PARAM = 's';
+      const toB64Url = bytes => {
+        let bin = '';
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      };
+      const fromB64Url = str => {
+        const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(bin, c => c.charCodeAt(0));
+      };
+      const pipe = async (bytes, stream) =>
+        new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+
+      async function encodeShare(payload) {
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        if (typeof CompressionStream === 'function') return 'z' + toB64Url(await pipe(bytes, new CompressionStream('deflate-raw')));
+        return 'j' + toB64Url(bytes);
+      }
+      async function decodeShare(value) {
+        const kind = value[0], bytes = fromB64Url(value.slice(1));
+        let json;
+        if (kind === 'z') json = new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw')));
+        else if (kind === 'j') json = new TextDecoder().decode(bytes);
+        else throw new Error('unknown share format');
+        return JSON.parse(json);
+      }
+      function isChoices(c) {
+        return c && typeof c === 'object' && Object.values(c).every(byBlock =>
+          byBlock && typeof byBlock === 'object' && Object.values(byBlock).every(v => typeof v === 'string'));
+      }
+      const countChoices = c => Object.values(c).reduce((n, byBlock) => n + Object.keys(byBlock).length, 0);
+
+      function showShare(html, url) {
+        $('share').hidden = false;
+        $('share-msg').innerHTML = html;
+        $('share-url').hidden = !url;
+        $('share-url').value = url || '';
+      }
+
+      // On load: import choices/settings from a share link, then tidy the address bar.
+      async function importFromUrl() {
+        const params = new URLSearchParams(location.search);
+        const value = params.get(SHARE_PARAM);
+        if (!value) return;
+        try {
+          const payload = await decodeShare(value);
+          if (!isChoices(payload.c)) throw new Error('bad choices');
+          const incoming = countChoices(payload.c), existing = countChoices(choices);
+          const same = JSON.stringify(payload.c) === JSON.stringify(choices);
+          if (!same && existing && !confirm(
+            `This link has ${incoming} choice${incoming === 1 ? '' : 's'}. Replace the ${existing} choice${existing === 1 ? '' : 's'} saved in this browser?`)) {
+            showShare('Kept the choices already saved in this browser; the shared link was not applied.');
+          } else {
+            choices = payload.c;
+            saveChoices();
+            applySettings(payload.o);
+            if (Array.isArray(payload.h)) {
+              hidden = new Set(payload.h.filter(n => typeof n === 'string'));
+              saveHidden();
+            }
+            saveSettings();
+            showShare(`Loaded ${incoming} shared choice${incoming === 1 ? '' : 's'}. Load the offerings and roster CSVs to see them.`);
+          }
+        } catch {
+          showShare('<span class="warn">This share link is damaged or from an incompatible version, so it was ignored.</span>');
+        }
+        params.delete(SHARE_PARAM);
+        const rest = params.toString();
+        try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch { /* ignore */ }
         render();
       }
-    })
-    .catch(() => {});
+      importFromUrl();
 
-  // ---------- Hover card: who else could take this badge in this block ----------
-  function hideHovercard() { $('hovercard').hidden = true; }
-  function showHovercard(chipEl) {
-    if (!state.result) return;
-    const si = Number(chipEl.dataset.scout), bi = Number(chipEl.dataset.block), offering = chipEl.dataset.offering;
-    const { grid, blocks } = state.result;
-    const others = [];
-    for (const r of grid) {
-      if (r.index === si || hidden.has(r.scout)) continue;
-      const it = r.cells[bi].find(i => i.offering === offering && i.selectable);
-      if (it) others.push(it.selected ? `★ ${esc(r.scout)}` : esc(r.scout));
-    }
-    const card = $('hovercard');
-    card.innerHTML = `<div class="t">${esc(offering)} · ${esc(blocks[bi].name)}</div>${others.length
-      ? `Also eligible (${others.length}): ${others.join(', ')}`
-      : 'No other listed Scout can take this one.'}${others.some(o => o.startsWith('★')) ? '<div class="sub">★ already chose it</div>' : ''}`;
-    card.hidden = false;
-    // Place below the chip (above it if there is no room), kept inside the viewport.
-    const rect = chipEl.getBoundingClientRect(), box = card.getBoundingClientRect(), gap = 6;
-    let top = rect.bottom + gap;
-    if (top + box.height > window.innerHeight) top = Math.max(gap, rect.top - box.height - gap);
-    const left = Math.min(Math.max(gap, rect.left), window.innerWidth - box.width - gap);
-    card.style.top = `${top}px`;
-    card.style.left = `${left}px`;
-  }
-  const chipFrom = target => target.closest?.('tbody .chip[data-offering]');
-  $('output').addEventListener('mouseover', e => {
-    const c = chipFrom(e.target);
-    if (c && !c.contains(e.relatedTarget)) showHovercard(c);
-  });
-  $('output').addEventListener('mouseout', e => {
-    const c = chipFrom(e.target);
-    if (c && !c.contains(e.relatedTarget)) hideHovercard();
-  });
-  $('output').addEventListener('focusin', e => { const c = chipFrom(e.target); if (c) showHovercard(c); });
-  $('output').addEventListener('focusout', hideHovercard);
-  window.addEventListener('scroll', hideHovercard, { passive: true });
+      $('btn-share').addEventListener('click', async () => {
+        const value = await encodeShare({ v: 1, c: choices, o: currentSettings(), h: [...hidden] });
+        const url = `${location.href.split(/[?#]/)[0]}?${SHARE_PARAM}=${value}`;
+        const n = countChoices(choices);
+        const message = copied => {
+          let msg = `${copied ? 'Copied a link' : 'Copy this link'} with ${n} choice${n === 1 ? '' : 's'}. Recipients must also load the same offerings and roster CSV files.`;
+          if (location.protocol === 'file:') {
+            msg += ' <span class="warn">This page is opened from your computer, so the link only works here. Host the page to share it with others.</span>';
+          }
+          return msg;
+        };
+        // Show the link right away; the clipboard write can stall (no focus, pending permission), so never wait on it.
+        showShare(message(false), url);
+        $('share-url').select();
+        const copied = await Promise.race([
+          navigator.clipboard?.writeText(url).then(() => true, () => false) ?? Promise.resolve(false),
+          new Promise(resolve => setTimeout(() => resolve(false), 1500)),
+        ]);
+        if (copied) $('share-msg').innerHTML = message(true);
+      });
 
-  $('output').addEventListener('click', e => {
-    if (!state.result) return;
-    const { grid } = state.result;
-
-    // Hide / unhide Scout rows.
-    const hideBtn = e.target.closest('[data-hide]');
-    if (hideBtn) {
-      hidden.add(grid[Number(hideBtn.dataset.hide)].scout);
-      saveHidden();
-      render();
-      return;
-    }
-    const unhideBtn = e.target.closest('[data-unhide]');
-    if (unhideBtn) {
-      if (unhideBtn.dataset.unhide === 'all') hidden.clear();
-      else hidden.delete(grid[Number(unhideBtn.dataset.unhide)].scout);
-      saveHidden();
-      render();
-      return;
-    }
-
-    // Open / close the list of names behind a footer count.
-    const countBtn = e.target.closest('.count-btn');
-    if (countBtn) {
-      const key = `${countBtn.dataset.block}|${countBtn.dataset.which}|${countBtn.dataset.offering}`;
-      state.expanded = state.expanded === key ? null : key;
-      render();
-      return;
-    }
-
-    // Clicking a badge chooses it for that Scout and block; clicking the chosen one clears it.
-    const btn = e.target.closest('button.chip');
-    if (!btn) return;
-    const scout = state.result.grid[Number(btn.dataset.scout)].scout;
-    const block = state.result.blocks[Number(btn.dataset.block)].name;
-    const mine = (choices[scout] ??= {});
-    if (mine[block] === btn.dataset.offering) delete mine[block];
-    else mine[block] = btn.dataset.offering;
-    saveChoices();
-    render();
-  });
-
-  // ---------- Display settings, kept in localStorage ----------
-  const SETTINGS_KEY = 'merit-badge-planner.settings.v1';
-  const SETTING_IDS = { inProgress: 'opt-inprogress', unmatched: 'opt-unmatched', completed: 'opt-completed' };
-  function currentSettings() {
-    return Object.fromEntries(Object.entries(SETTING_IDS).map(([k, id]) => [k, $(id).checked]));
-  }
-  function applySettings(s) {
-    if (!s || typeof s !== 'object') return;
-    for (const [k, id] of Object.entries(SETTING_IDS)) if (typeof s[k] === 'boolean') $(id).checked = s[k];
-  }
-  function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings())); } catch { /* storage unavailable */ }
-  }
-  try { applySettings(JSON.parse(localStorage.getItem(SETTINGS_KEY))); } catch { /* ignore bad data */ }
-
-  // ---------- Share links: choices + settings in the query string ----------
-  // ?s=<prefix><base64url>, where prefix "z" means deflate-compressed JSON and
-  // "j" means plain JSON (used when the browser lacks CompressionStream).
-  // Only choices and settings go in the link; the CSV data never leaves the browser.
-  const SHARE_PARAM = 's';
-  const toB64Url = bytes => {
-    let bin = '';
-    for (const b of bytes) bin += String.fromCharCode(b);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
-  const fromB64Url = str => {
-    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
-    return Uint8Array.from(bin, c => c.charCodeAt(0));
-  };
-  const pipe = async (bytes, stream) =>
-    new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-
-  async function encodeShare(payload) {
-    const bytes = new TextEncoder().encode(JSON.stringify(payload));
-    if (typeof CompressionStream === 'function') return 'z' + toB64Url(await pipe(bytes, new CompressionStream('deflate-raw')));
-    return 'j' + toB64Url(bytes);
-  }
-  async function decodeShare(value) {
-    const kind = value[0], bytes = fromB64Url(value.slice(1));
-    let json;
-    if (kind === 'z') json = new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw')));
-    else if (kind === 'j') json = new TextDecoder().decode(bytes);
-    else throw new Error('unknown share format');
-    return JSON.parse(json);
-  }
-  function isChoices(c) {
-    return c && typeof c === 'object' && Object.values(c).every(byBlock =>
-      byBlock && typeof byBlock === 'object' && Object.values(byBlock).every(v => typeof v === 'string'));
-  }
-  const countChoices = c => Object.values(c).reduce((n, byBlock) => n + Object.keys(byBlock).length, 0);
-
-  function showShare(html, url) {
-    $('share').hidden = false;
-    $('share-msg').innerHTML = html;
-    $('share-url').hidden = !url;
-    $('share-url').value = url || '';
-  }
-
-  // On load: import choices/settings from a share link, then tidy the address bar.
-  async function importFromUrl() {
-    const params = new URLSearchParams(location.search);
-    const value = params.get(SHARE_PARAM);
-    if (!value) return;
-    try {
-      const payload = await decodeShare(value);
-      if (!isChoices(payload.c)) throw new Error('bad choices');
-      const incoming = countChoices(payload.c), existing = countChoices(choices);
-      const same = JSON.stringify(payload.c) === JSON.stringify(choices);
-      if (!same && existing && !confirm(
-        `This link has ${incoming} choice${incoming === 1 ? '' : 's'}. Replace the ${existing} choice${existing === 1 ? '' : 's'} saved in this browser?`)) {
-        showShare('Kept the choices already saved in this browser; the shared link was not applied.');
-      } else {
-        choices = payload.c;
-        saveChoices();
-        applySettings(payload.o);
-        if (Array.isArray(payload.h)) {
-          hidden = new Set(payload.h.filter(n => typeof n === 'string'));
-          saveHidden();
-        }
+      ['opt-inprogress', 'opt-unmatched', 'opt-completed'].forEach(id => $(id).addEventListener('change', () => {
         saveSettings();
-        showShare(`Loaded ${incoming} shared choice${incoming === 1 ? '' : 's'}. Load the offerings and roster CSVs to see them.`);
-      }
-    } catch {
-      showShare('<span class="warn">This share link is damaged or from an incompatible version, so it was ignored.</span>');
-    }
-    params.delete(SHARE_PARAM);
-    const rest = params.toString();
-    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch { /* ignore */ }
-    render();
-  }
-  importFromUrl();
+        render();
+      }));
+      $('opt-filter').addEventListener('input', render);
+      $('btn-print').addEventListener('click', () => window.print());
+      $('btn-clear').addEventListener('click', () => {
+        if (!Object.keys(choices).length || !confirm('Clear every Scout\'s choices?')) return;
+        choices = {};
+        saveChoices();
+        render();
+      });
+      $('btn-csv').addEventListener('click', () => {
+        if (!state.result) return;
+        const { blocks, grid } = state.result;
+        const q = v => `"${String(v).replace(/"/g, '""')}"`;
+        const lines = [['Scout', ...blocks.flatMap(b => [`${b.name} choice`, `${b.name} options`])].map(q).join(',')];
+        for (const r of grid.filter(r => !hidden.has(r.scout))) {
+          lines.push([r.scout, ...r.cells.flatMap(items => [
+            items.find(it => it.selected)?.offering || '',
+            items.filter(it => it.selectable).map(it =>
+              it.offering + (it.kind === 'in-progress' ? ' (in progress)' : '')).join('; '),
+          ])].map(q).join(','));
+        }
+        const url = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: 'merit-badge-options-by-scout.csv' });
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      });
 
-  $('btn-share').addEventListener('click', async () => {
-    const value = await encodeShare({ v: 1, c: choices, o: currentSettings(), h: [...hidden] });
-    const url = `${location.href.split(/[?#]/)[0]}?${SHARE_PARAM}=${value}`;
-    const n = countChoices(choices);
-    const message = copied => {
-      let msg = `${copied ? 'Copied a link' : 'Copy this link'} with ${n} choice${n === 1 ? '' : 's'}. Recipients must also load the same offerings and roster CSV files.`;
-      if (location.protocol === 'file:') {
-        msg += ' <span class="warn">This page is opened from your computer, so the link only works here. Host the page to share it with others.</span>';
-      }
-      return msg;
-    };
-    // Show the link right away; the clipboard write can stall (no focus, pending permission), so never wait on it.
-    showShare(message(false), url);
-    $('share-url').select();
-    const copied = await Promise.race([
-      navigator.clipboard?.writeText(url).then(() => true, () => false) ?? Promise.resolve(false),
-      new Promise(resolve => setTimeout(() => resolve(false), 1500)),
-    ]);
-    if (copied) $('share-msg').innerHTML = message(true);
-  });
-
-  ['opt-inprogress', 'opt-unmatched', 'opt-completed'].forEach(id => $(id).addEventListener('change', () => {
-    saveSettings();
-    render();
-  }));
-  $('opt-filter').addEventListener('input', render);
-  $('btn-print').addEventListener('click', () => window.print());
-  $('btn-clear').addEventListener('click', () => {
-    if (!Object.keys(choices).length || !confirm('Clear every Scout\'s choices?')) return;
-    choices = {};
-    saveChoices();
-    render();
-  });
-  $('btn-csv').addEventListener('click', () => {
-    if (!state.result) return;
-    const { blocks, grid } = state.result;
-    const q = v => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [['Scout', ...blocks.flatMap(b => [`${b.name} choice`, `${b.name} options`])].map(q).join(',')];
-    for (const r of grid.filter(r => !hidden.has(r.scout))) {
-      lines.push([r.scout, ...r.cells.flatMap(items => [
-        items.find(it => it.selected)?.offering || '',
-        items.filter(it => it.selectable).map(it =>
-          it.offering + (it.kind === 'in-progress' ? ' (in progress)' : '')).join('; '),
-      ])].map(q).join(','));
-    }
-    const url = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'merit-badge-options-by-scout.csv' });
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-  });
-
-  // Exposed for testing in the console / headless checks.
-  window.__mbp = { parseCSV, readOfferings, readRoster, buildMatcher, buildEagleLookup, tokens, classify, compute, render, state };
-})();
-</script>
+      // Exposed for testing in the console / headless checks.
+      window.__mbp = { parseCSV, readOfferings, readRoster, buildMatcher, buildEagleLookup, tokens, classify, compute, render, state };
+    })();
+  </script>
 </body>
+
 </html>

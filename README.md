@@ -106,6 +106,16 @@ Statuses are interpreted as follows:
 | Any status containing `progress` or `started` (other than `Not Started`) | In progress. Listed only when that option is checked. |
 | Anything else, such as `Awarded` or `Completed` | Done. Never listed. |
 
+To produce such a file, [make a new report in Scoutbook Plus](https://advancements.scouting.org/reports#custom) and choose:
+
+1. Settings: `Show Empty Requirements`
+2. Selections:
+    1. ✅ All Scouts
+    2. Merit Badges:
+        1. ✅ All Merit Badges
+3. Save the Report
+4. Run the Report
+
 ### Eagle-required badges
 
 `eagle-required.json` lists the badges required for Eagle, in groups:

@@ -433,6 +433,28 @@
       display: inline-block;
     }
 
+    /* Offering listed as full at registration. */
+    .full-flag {
+      margin-left: .3rem;
+      padding: 0 .3rem;
+      border-radius: 4px;
+      background: var(--scouting-red);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .chip.full {
+      border-color: var(--scouting-red);
+    }
+
+    tfoot li .full-flag {
+      margin-left: .4rem;
+    }
+
     tbody td.has-choice {
       box-shadow: inset 4px 0 0 var(--scouts-bsa-olive);
     }
@@ -593,6 +615,25 @@
       color: var(--scouting-dark-blue);
     }
 
+    details.export-help {
+      margin: 0 0 1rem;
+      font-size: .9rem;
+    }
+
+    details.export-help ol {
+      margin: .5rem 0;
+      padding-left: 1.4rem;
+    }
+
+    details.export-help p {
+      margin: .5rem 0;
+    }
+
+    details.export-help .note {
+      font-size: .82rem;
+      color: var(--scouting-warm-gray);
+    }
+
     details.matches table {
       margin-top: .6rem;
       font-size: .88rem;
@@ -697,9 +738,11 @@
       <label class="drop" id="drop-offerings">
         <input type="file" accept=".csv,text/csv" id="file-offerings">
         <span class="label">1. Event offerings CSV</span>
-        <span class="hint">Columns: BLOCK, DAYS, TIME, MERIT BADGE. Click or drop a file.</span>
+        <span class="hint">Columns: BLOCK, DAYS, TIME, MERIT BADGE, and optionally FULL. Click or drop a file.</span>
         <span class="example">Not sure of the format? <a href="offerings.csv" download="offerings.csv">Download an
             example</a></span>
+        <span class="example">Event on scoutingevent.com? <a href="#export-help" id="link-export-help">Export it
+            with a userscript</a></span>
         <span class="file" id="name-offerings"></span>
       </label>
       <label class="drop" id="drop-roster">
@@ -711,6 +754,28 @@
         <span class="file" id="name-roster"></span>
       </label>
     </section>
+
+    <details class="matches export-help" id="export-help">
+      <summary>Get the offerings CSV from scoutingevent.com</summary>
+      <p>If the event registers on <b>scoutingevent.com</b>, a userscript can build the offerings CSV for you,
+        including which classes are full.</p>
+      <ol>
+        <li>Install a userscript manager browser extension such as <a href="https://www.tampermonkey.net/"
+            target="_blank" rel="noopener">Tampermonkey</a> or <a href="https://violentmonkey.github.io/"
+            target="_blank" rel="noopener">Violentmonkey</a>.</li>
+        <li>Open <a href="offerings-export.user.js" target="_blank" rel="noopener">offerings-export.user.js</a>.
+          The extension offers to install it; click <b>Install</b>.</li>
+        <li>On scoutingevent.com, start registering for the event.</li>
+        <li>Choose <b>Update Information</b> for a participant.</li>
+        <li>Choose <b>Select Classes</b>, then <b>View all classes</b>.</li>
+        <li>Click the blue <b>Export offerings.csv</b> button that appears at the bottom right of the page, then load
+          the downloaded file above.</li>
+      </ol>
+      <p class="note">The script reads the block list in the event description (for example
+        <i>BLOCK A — Saturday &amp; Sunday, 9:00–11:30 AM: First Aid, …</i>) and checks the class list for
+        <i>CLASS IS FULL</i>. If no button appears, the page doesn't have that list. Nothing is sent anywhere; the file is
+        built in your browser. Full status is a snapshot from when you export, so export again for current numbers.</p>
+    </details>
 
     <div id="errors"></div>
 
@@ -741,6 +806,8 @@
       <span><span class="chip completed">Badge<span class="done-note">✓ completed</span></span> Already earned (with
         "Show completed")</span>
       <span><span class="chip">Badge<span class="eagle">🦅</span></span> Eagle-required</span>
+      <span id="legend-full" hidden><span class="chip full">Badge<span class="full-flag">⚠ Full</span></span> Listed as full
+        at registration (from the offerings <code>FULL</code> column)</span>
     </div>
 
     <div id="output">
@@ -794,15 +861,18 @@
         const find = (...names) => header.findIndex(h => names.some(n => h === n || h.includes(n)));
         const iBlock = find('BLOCK'), iBadge = find('MERIT BADGE', 'BADGE');
         const iDays = find('DAYS', 'DAY'), iTime = find('TIME');
+        // Optional: an exact "FULL" header (not a substring, so e.g. "FULL NAME" isn't picked up).
+        const iFull = header.indexOf('FULL');
         if (iBlock < 0 || iBadge < 0) throw new Error('The offerings file needs columns named "BLOCK" and "MERIT BADGE".');
         const blocks = new Map();
         for (const r of rows.slice(1)) {
           const block = (r[iBlock] || '').trim(), badge = (r[iBadge] || '').trim();
           if (!block || !badge) continue;
           if (!blocks.has(block)) {
-            blocks.set(block, { name: block, days: iDays >= 0 ? r[iDays] : '', time: iTime >= 0 ? r[iTime] : '', offerings: [] });
+            blocks.set(block, { name: block, days: iDays >= 0 ? r[iDays] : '', time: iTime >= 0 ? r[iTime] : '', offerings: [], full: new Set() });
           }
           blocks.get(block).offerings.push(badge);
+          if (iFull >= 0 && /^(yes|y|true|1|full)$/i.test((r[iFull] || '').trim())) blocks.get(block).full.add(badge);
         }
         if (!blocks.size) throw new Error('No offerings were found in the offerings file.');
         return [...blocks.values()];
@@ -959,7 +1029,10 @@
             }
             // A stored choice only counts if it is still a selectable option here.
             const wanted = choices[scout]?.[block.name];
-            for (const it of items) it.selected = it.selectable && it.offering === wanted;
+            for (const it of items) {
+              it.selected = it.selectable && it.offering === wanted;
+              it.full = block.full.has(it.offering);
+            }
             return items;
           }),
         }));
@@ -996,10 +1069,15 @@
         const hiddenRows = grid.filter(r => hidden.has(r.scout));
         hideHovercard();
 
+        const FULL_TITLE = 'Listed as full at registration (waitlist may be available)';
+        const fullFlag = `<span class="full-flag" title="${FULL_TITLE}">⚠ Full</span>`;
+        $('legend-full').hidden = !blocks.some(b => b.full.size);
+
         const chip = (it, si, bi) => {
-          const cls = ['chip', it.kind === 'not-started' ? '' : it.kind, it.selected ? 'selected' : ''].filter(Boolean).join(' ');
-          const eagle = it.eagle
-            ? `<span class="eagle" title="${esc(eagleTitle(it.eagle))}" aria-label="${esc(eagleTitle(it.eagle))}">🦅</span>` : '';
+          const cls = ['chip', it.kind === 'not-started' ? '' : it.kind, it.selected ? 'selected' : '', it.full && it.selectable ? 'full' : ''].filter(Boolean).join(' ');
+          const eagle = (it.eagle
+            ? `<span class="eagle" title="${esc(eagleTitle(it.eagle))}" aria-label="${esc(eagleTitle(it.eagle))}">🦅</span>` : '')
+            + (it.full && it.selectable ? fullFlag : '');
           if (!it.selectable) {
             return `<span class="${cls}" tabindex="0" data-scout="${si}" data-block="${bi}" data-offering="${esc(it.offering)}">${esc(it.offering)}<span class="done-note">✓ ${esc(it.status.toLowerCase())}</span>${eagle}</span>`;
           }
@@ -1042,7 +1120,7 @@
               const label = openWhich === 'chosen' ? 'Chose it' : 'Eligible';
               detail = `<div class="who"><b>${label}:</b> ${names.map(n => (openWhich === 'eligible' && w.chosen.includes(n) ? `★ ${esc(n)}` : esc(n))).join(', ')}</div>`;
             }
-            return `<li><div class="line"><span>${esc(o)}</span><span class="n">${countBtn(o, 'chosen', w.chosen)} / ${countBtn(o, 'eligible', w.eligible)}</span></div>${detail}</li>`;
+            return `<li><div class="line"><span>${esc(o)}${b.full.has(o) ? fullFlag : ''}</span><span class="n">${countBtn(o, 'chosen', w.chosen)} / ${countBtn(o, 'eligible', w.eligible)}</span></div>${detail}</li>`;
           }).join('')}</ol></td>`;
         }).join('')}</tr>`;
 
@@ -1100,6 +1178,14 @@
       }
       wire('offerings');
       wire('roster');
+
+      // The link lives inside the offerings drop label: open the help panel instead of the file picker.
+      $('link-export-help').addEventListener('click', e => {
+        e.preventDefault();
+        const help = $('export-help');
+        help.open = true;
+        help.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
       // Use the served eagle-required.json when available; silently keep the built-in list otherwise.
       fetch('eagle-required.json')

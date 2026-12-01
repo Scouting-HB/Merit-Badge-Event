@@ -7,7 +7,7 @@ All processing happens in your browser. Nothing is uploaded and nothing is store
 ## Usage
 
 1. Open `index.html` in any modern browser. Double-clicking the file works; no server or build step is needed.
-2. Load the **event offerings** CSV (example: `offerings.csv`).
+2. Load the **event offerings** CSV (example: `offerings.csv`). For scoutingevent.com events, you can [export it with a userscript](#exporting-offerings-from-scoutingeventcom).
 3. Load the **advancement roster** CSV (example: `ReportBuilder_Troop0242G_ALL_MERIT_BADGES_20261130.csv`).
 
 You can click each box to choose a file or drag a file onto it. The planner appears once both files are loaded.
@@ -80,13 +80,34 @@ The file needs a header row. Column names are matched without regard to case.
 | `MERIT BADGE` | yes | The offering name. A header that contains `BADGE` is also accepted. |
 | `DAYS` | no | Shown in the block's column header. |
 | `TIME` | no | Shown in the block's column header. |
+| `FULL` | no | `Yes` (also `Y`, `True`, `1` or `Full`) marks the offering as full at registration. Full offerings get a red **⚠ Full** tag on Scouts' chips and in the footer counts, but they can still be chosen (for example, for a waitlist). Any other value, or a blank, means not full. |
 
 ```csv
-"BLOCK","DAYS","TIME","MERIT BADGE"
-"BLOCK A","Saturday & Sunday", "9:00-11:30 AM","First Aid"
+"BLOCK","DAYS","TIME","MERIT BADGE","FULL"
+"BLOCK A","Saturday & Sunday", "9:00-11:30 AM","First Aid","Yes"
 ```
 
 Spaces between a comma and an opening quote (as in `, "9:00-11:30 AM"`) are allowed.
+
+#### Exporting offerings from scoutingevent.com
+
+For events that register on scoutingevent.com, the userscript [`offerings-export.user.js`](offerings-export.user.js) builds this file, including the `FULL` column. The page has the same steps under **Get the offerings CSV from scoutingevent.com**.
+
+1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+2. Open the [raw script](https://raw.githubusercontent.com/Scouting-HB/Merit-Badge-Event/main/offerings-export.user.js) or the [copy on the site](https://scouting-hb.github.io/Merit-Badge-Event/offerings-export.user.js), and click **Install** when the extension offers it.
+3. On scoutingevent.com, start registering for the event.
+4. Choose **Update Information** for a participant.
+5. Choose **Select Classes**, then **View all classes**.
+6. Click the **Export offerings.csv** button that appears at the bottom right of the page. It downloads `offerings.csv`.
+
+How it works:
+
+- **Blocks and badges** come from the event description's block lines, such as `BLOCK A — Saturday & Sunday, 9:00–11:30 AM: First Aid, Bugling, …`. Lines without a day and time (such as `KEY DATES:`) are skipped. The button appears only when the page has at least one such line.
+- **Names with commas** (such as "Signs, Signals & Codes") are kept whole by checking the page's class list.
+- **`FULL`** is `Yes` when the matching class in the class list says **CLASS IS FULL**, `No` when it doesn't, and blank when no matching class is found. Matching ignores version tags such as "(2026 version)", other parenthetical notes, and the difference between "&" and "and". It's a snapshot, so export again for current numbers.
+- Everything happens in the browser. Nothing is sent anywhere.
+
+If organizers write the block lines in a different format, the script finds nothing and no button appears.
 
 ### Advancement roster
 
